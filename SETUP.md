@@ -26,7 +26,7 @@ to the production branch redeploys; other branches get their own preview URL
 ### Which branch deploys — check this before trusting the word "preview"
 
 The Worker's build is bound to **one** branch, and whatever that branch is,
-pushing to it goes **straight to the live domain**. There is no staging step.
+pushing to it goes **straight to the deployed site**. There is no staging step.
 
 Set it to `main` under **the Worker → Settings → Build → Branch control**, so
 that feature branches are genuinely preview-only and `main` is the thing that
@@ -39,39 +39,11 @@ intended as previews were published live. If you are ever unsure which branch
 is live, open any deploy log from a PR comment — the URL contains the
 environment it built into.
 
-### Attach your domain
+### Domain
 
-The site is wired for **`www.maxingconversion.com`** — that's the canonical
-form: every canonical tag, `robots.txt` and `sitemap.xml` point at it.
-`wrangler.toml` declares both `www.maxingconversion.com` and the bare apex
-domain as Custom Domains on the same Worker, so **both currently serve the
-identical site** — a visitor or a link to either one works. What's missing
-is an actual redirect enforcing one over the other (apex visitors don't get
-bounced to `www`, they just silently get served the same content a second
-time), because that needs either a Cloudflare **Redirect Rule** (zone-level,
-dashboard-only, not something this repo can declare) or turning this from
-an assets-only Worker into one with real request-handling code. Add a
-Redirect Rule (Cloudflare dashboard → your zone → **Rules → Redirect
-Rules** → match hostname = `maxingconversion.com` → redirect to
-`https://www.maxingconversion.com/$1`) if you want that enforced; until
-then, treat `www` as the one to link, share and use in ads.
-
-There is one manual step first, at your domain registrar, that can't be
-done from this repo:
-
-1. **Add `maxingconversion.com` as a zone on this Cloudflare account** (or
-   confirm it already is one) — Cloudflare dashboard → **Add a Site** — and
-   point the domain's nameservers at the two Cloudflare ones it gives you.
-   Custom Domains only attach to zones Cloudflare already controls.
-2. Once that zone is active, the **next push redeploys the Worker and
-   creates the Custom Domain automatically** — no dashboard click needed,
-   because it's declared in `wrangler.toml`. SSL is issued for you.
-3. If you'd rather do it by hand instead: Worker → **Settings** →
-   **Domains & Routes** → **Add** → **Custom domain**.
-
-Using a different domain? Edit the two `pattern` values in `wrangler.toml`,
-then find-and-replace `maxingconversion.com` across the repo (canonical
-tags, `robots.txt`, `sitemap.xml`).
+Do not attach `maxingconversion.com` or `www` to this Worker, here or in the
+dashboard: they belong to the app (the Converta repo). This site is reached on
+its `workers.dev` address.
 
 ### Submitting the sitemap to Google
 
